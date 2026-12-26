@@ -1,0 +1,23 @@
+# Android launcher research for MyHomeLawnLauncher
+
+Exploratory options for the Galaxy S23 running Android 17 and One UI 9. No module boundaries or source imports are proposed as settled. Stars measure GitHub interest in a repository. The last push can include translations or maintenance. Neither measures feature adoption. Links point to the revisions reviewed.
+
+| Project | Stars | Last push (UTC) | Source examples |
+|---|---:|---|---|
+| [MM2-0/Kvaesitso](https://github.com/MM2-0/Kvaesitso) | 5,541 | 2026-12-20 | [FileSearchSettings](https://github.com/MM2-0/Kvaesitso/blob/25c111b53de1485fa2dd815cf4b4f83a6cb36c4d/core/preferences/src/main/java/de/mm20/launcher2/preferences/search/FileSearchSettings.kt), [ImportThemeActivity](https://github.com/MM2-0/Kvaesitso/blob/25c111b53de1485fa2dd815cf4b4f83a6cb36c4d/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/ImportThemeActivity.kt), [PluginRepository](https://github.com/MM2-0/Kvaesitso/blob/25c111b53de1485fa2dd815cf4b4f83a6cb36c4d/core/base/src/main/java/de/mm20/launcher2/plugin/PluginRepository.kt) |
+| [tanujnotes/Olauncher](https://github.com/tanujnotes/Olauncher) | 4,084 | 2026-11-26 | [HomeFragment](https://github.com/tanujnotes/Olauncher/blob/480d8973193f3e6d46144fcd57a809b69775aa83/app/src/main/java/app/olauncher/ui/HomeFragment.kt), [MainActivity](https://github.com/tanujnotes/Olauncher/blob/480d8973193f3e6d46144fcd57a809b69775aa83/app/src/main/java/app/olauncher/MainActivity.kt) |
+| [Neamar/KISS](https://github.com/Neamar/KISS) | 3,596 | 2026-12-21 | [SearchHandler](https://github.com/Neamar/KISS/blob/a312f97d1338f27ee91b1db0236395b469d8efea/app/src/main/java/fr/neamar/kiss/searcher/SearchHandler.java), [TagsProvider](https://github.com/Neamar/KISS/blob/a312f97d1338f27ee91b1db0236395b469d8efea/app/src/main/java/fr/neamar/kiss/dataprovider/simpleprovider/TagsProvider.java), [TimerProvider](https://github.com/Neamar/KISS/blob/a312f97d1338f27ee91b1db0236395b469d8efea/app/src/main/java/fr/neamar/kiss/dataprovider/simpleprovider/TimerProvider.java) |
+| [NeoApplications/Neo-Launcher](https://github.com/NeoApplications/Neo-Launcher) | 2,191 | 2026-12-21 | [BackupManager](https://github.com/NeoApplications/Neo-Launcher/blob/50e2b9e34266b468a266477fb19ac991efd5486d/Omega/src/com/neoapps/neolauncher/backup/BackupManager.kt), [GestureController](https://github.com/NeoApplications/Neo-Launcher/blob/50e2b9e34266b468a266477fb19ac991efd5486d/Omega/src/com/neoapps/neolauncher/gestures/GestureController.kt) |
+| [FossifyOrg/Launcher](https://github.com/FossifyOrg/Launcher) | 756 | 2026-12-22 | [HomeScreenGrid](https://github.com/FossifyOrg/Launcher/blob/b48c1eae724a5add9bf484006d43473606b9c879/app/src/main/kotlin/org/fossify/home/views/HomeScreenGrid.kt), [MainActivity](https://github.com/FossifyOrg/Launcher/blob/b48c1eae724a5add9bf484006d43473606b9c879/app/src/main/kotlin/org/fossify/home/activities/MainActivity.kt) |
+
+## Experiments to compare
+
+1. **Local search and actions.** KISS parses short durations and supports tags. Kvaesitso exposes file and plugin choices. Try typing `10m` for a timer suggestion and `travel` for tagged apps. Verify airplane mode, ambiguous matches and removal of disabled sources. Require a tap to act.
+2. **Theme preview and recovery.** Kvaesitso routes a URI to a theme import screen. Neo Launcher restores selected content including wallpaper, settings and Home. Combine these ideas for GitHub downloads. Test a malformed theme and undo after a restart. Preserve folders, widget positions and learned preferences. Neither example verifies Omarchy compatibility.
+3. **One-handed shortcuts.** Olauncher supports directional app shortcuts. Neo distinguishes upward swipes on the dock and workspace. Compare a center-screen gesture with a visible button using Samsung gesture navigation and three-button mode. Keep a button if a gesture conflicts with Back or Recents.
+4. **Cards alongside widgets.** Kvaesitso includes clock parts for alarms, battery, music and favorites. Fossify handles widget placement and grid resizing. Compare one compact summary with standard widgets. Hide duplicate media controls and check resizing after a layout change.
+5. **Explicit personalization.** KISS and Kvaesitso both provide tags. Compare a manual Work tag with usage-based suggestions. Honor manual exclusions before ranking and keep suggestions outside fixed favorites.
+
+## Evidence and limits
+
+The five source trees contain gesture or swipe code in Kvaesitso, KISS, Olauncher and Neo, and widget host code in Kvaesitso, KISS, Neo and Fossify. These counts describe the sample only. GitHub lists GPL-3.0 for all five repositories. Review file licenses before reuse. No code was imported, built or device-tested.

@@ -1,0 +1,25 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "git.enabled": true,
+    "git.openRepositoryInParentFolders": "never"
+  },
+  "extensions": {
+    "recommendations": ["ms-python.python", "redhat.vscode-yaml"]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Check launcher contracts",
+        "type": "process",
+        "command": "python3",
+        "windows": { "command": "python" },
+        "args": ["-m", "unittest", "discover", "-s", "backend", "-p", "test_contract.py"],
+        "options": { "cwd": "${workspaceFolder}" },
+        "group": { "kind": "test", "isDefault": true },
+        "problemMatcher": []
+      }
+    ]
+  }
+}
