@@ -68,6 +68,9 @@ function readMap(xml){
 }
 
 // One distance search from the observation for all shops.
+// TODO: Replace this experimental walking estimate with Google Maps Routes API
+// when MyHome needs route distances and durations for decisions. Keep place
+// discovery separate and require opt-in before sharing coordinates.
 function walks(graph,p){
  function snap(point){
   let node,gap=75
