@@ -10,12 +10,16 @@ label{display:block;margin:16px 0}input,button{box-sizing:border-box;font:inheri
 button{color:white;background:#12675b;cursor:pointer}output{display:block;padding:18px 0;white-space:pre-line}
 </style>
 <b>MYHOME &nbsp; / &nbsp; FIELD</b><h1>Was I nearby?</h1>
-<p>Compare a past observation with a place you choose. This page works offline. Closing it clears your entries.</p>
+<p>Compare a past observation with a destination or find grocery shops nearby. This page works offline. Closing it clears your entries.</p>
 <main><form autocomplete="off">
 <label>Thought<input id="thought" placeholder="New glasses" required></label>
-<label>Place coordinates, latitude then longitude<input id="place" placeholder="52.0001, 4.7002" required></label>
+<label>Optional destination · latitude then longitude<input id="place" placeholder="52.0001, 4.7002"></label>
 <label>Within how many metres?<input id="radius" type="number" min="1" value="500" required></label>
 <label>Location from MyHome Field<input id="capture" type="file" accept=".json" required></label>
+<details open><summary>Find grocery shops offline</summary>
+<p>Enter “do groceries” or “boodschappen”. Add a small OpenStreetMap XML export covering your observation and surrounding streets. Leave the destination blank for automatic discovery.</p>
+<label>Local map (optional, up to 12 MB)<input type="file" id="mapfile" accept=".osm,.xml"></label>
+<small>© OpenStreetMap contributors · ODbL. Approximate walks use nearby street nodes and straight connectors. Entrances, crossings and access restrictions may be missing. Do not use for navigation.</small></details>
 <button>Compare location</button>
 <output aria-live="polite"></output>
 </form></main>
@@ -27,20 +31,116 @@ function compare(p,x,y,r){
  const k=Math.PI/180
  const h=Math.sin((lat-x)*k/2)**2+Math.cos(lat*k)*Math.cos(x*k)*Math.sin((lon-y)*k/2)**2
  const d=12742000*Math.asin(Math.sqrt(Math.min(1,h)))
- return [d+a<=r?'Likely within range':d-a>r?'Likely outside range':'Uncertain',Math.round(d)]
+ return [d+a<=r?'Likely within range':d-a>r?'Likely outside range':'Uncertain',Math.round(d),d]
 }
+function distance(a,b){
+ return compare({...a,accuracy:0,time:1},b.lat,b.lon,1)[2]
+}
+
+function readMap(xml){
+ if(/<!DOCTYPE/i.test(xml)) throw Error('Use plain OSM XML.')
+ const doc=new DOMParser().parseFromString(xml,'application/xml')
+ if(doc.documentElement.nodeName!=='osm') throw Error('Expected an OpenStreetMap .osm XML export.')
+ const nodes=new Map(), graph=new Map(), shops=[]
+ for(const el of doc.querySelectorAll('node[lat][lon]')){
+  nodes.set(el.id,{lat:Number(el.getAttribute('lat')),lon:Number(el.getAttribute('lon'))})
+ }
+ for(const el of doc.querySelectorAll('node,way')){
+  const tags=Object.fromEntries(Array.from(el.querySelectorAll('tag'),t=>[t.getAttribute('k'),t.getAttribute('v')]))
+  const path=el.nodeName==='node'?[nodes.get(el.id)]:
+   Array.from(el.querySelectorAll('nd'),n=>nodes.get(n.getAttribute('ref')))
+  if(!path.length||path.includes(undefined))continue
+  if(['supermarket','convenience','greengrocer','grocery'].includes(tags.shop)){
+   const center=key=>path.reduce((sum,n)=>sum+n[key],0)/path.length
+   shops.push({lat:center('lat'),lon:center('lon'),name:tags.name||tags.brand||'Unnamed',type:tags.shop})
+  }
+  if(!/^(footway|path|pedestrian|residential|living_street|service|steps|unclassified)$/.test(tags.highway)||
+     [tags.access,tags.foot].some(v=>['no','private'].includes(v)))continue
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1], b=path[i], cost=distance(a,b)
+   for(const [u,v] of [[a,b],[b,a]]){
+    if(!graph.has(u))graph.set(u,[])
+    graph.get(u).push([v,cost])
+   }
+  }
+ }
+ return {graph,shops}
+}
+
+// One distance search from the observation for all shops.
+function walks(graph,p){
+ function snap(point){
+  let node,gap=75
+  for(const n of graph.keys()){
+   const d=distance(point,n)
+   if(d<gap){node=n;gap=d}
+  }
+  return [node,gap]
+ }
+ const [start,gap]=snap(p)
+ if(!start)return ()=>null
+ const costs=new Map([[start,gap]]), queue=[start], pending=new Set(queue)
+ for(let i=0;i<queue.length;i++){
+  const u=queue[i]
+  pending.delete(u)
+  for(const [v,d] of graph.get(u)){
+   const next=costs.get(u)+d
+   if(next>=(costs.get(v)??Infinity))continue
+   costs.set(v,next)
+   if(!pending.has(v)){queue.push(v);pending.add(v)}
+  }
+ }
+ return point=>{
+  const [end,last]=snap(point)
+  return costs.has(end)?Math.round(costs.get(end)+last):null
+ }
+}
+
+function discover(p,map,r,dest){
+ const walk=walks(map.graph,p)
+ const rows=map.shops.map(s=>({...s,d:distance(p,s)})).sort((a,b)=>a.d-b.d)
+ const lines=[]
+ if(dest){
+  const near=rows.map(s=>({...s,gap:distance(dest,s)})).sort((a,b)=>a.gap-b.gap)[0]
+  lines.push(near&&near.gap<=100?'Closest grocery feature to destination · '+near.name+' ('+Math.round(near.gap)+' m away)':'No grocery feature within 100 m of destination in this export.')
+ }
+ const matches=rows.filter(s=>s.d<=r+p.accuracy)
+ lines.push(matches.length+' possible grocery matches · nearest first')
+ for(const s of matches.slice(0,5)){
+  const w=walk(s)
+  lines.push(s.name+' · '+s.type+'\n'+Math.round(s.d)+' m direct · '+(w===null?'walk unknown':'~'+w+' m walk')+
+   '\n'+(s.d+p.accuracy>r?'Uncertain at the boundary':w===null?'Check route':w>r?'Walk may exceed radius':'Consider on workspace'))
+ }
+ lines.push('Past observation only. No notification. Opening hours and availability unknown.')
+ return lines.join('\n\n')
+}
+
 const form=document.querySelector('form'), out=document.querySelector('output')
 let revision=0
 form.oninput=()=>{revision++;out.value=''}
 form.onsubmit=async e=>{
  e.preventDefault()
- const id=++revision
+ const id=++revision,c=form.elements, file=c.capture.files[0], map=c.mapfile.files[0]
+ out.value='Checking…'
  try{
-  const c=form.elements, xy=c.place.value.split(','), file=c.capture.files[0]
-  if(xy.length!==2||xy.some(v=>!v.trim())||file.size>4096)throw Error()
-  const p=JSON.parse(await file.text())
-  const [result,d]=compare(p,+xy[0],+xy[1],+c.radius.value)
-  if(id===revision)out.value=c.thought.value+' · '+result+'\n'+new Date(p.time).toLocaleString()+'\n'+d+' m straight-line distance · estimated accuracy '+Math.round(p.accuracy)+' m'
- }catch{if(id===revision)out.value='Check the coordinates and choose a valid MyHome location file.'}
+  if(file.size>4096)throw Error()
+  const p=JSON.parse(await file.text()),r=+c.radius.value
+  compare(p,p.lat,p.lon,r)
+  const lines=[c.thought.value,new Date(p.time).toLocaleString()+' · accuracy estimate '+Math.round(p.accuracy)+' m']
+  let dest
+  if(c.place.value.trim()){
+   const xy=c.place.value.split(',')
+   if(xy.length!==2||xy.some(v=>!v.trim()))throw Error()
+   dest={lat:+xy[0],lon:+xy[1]}
+   const [status,d]=compare(p,dest.lat,dest.lon,r)
+   lines.push(status+' · '+d+' m straight-line distance')
+  }
+  if(map&&/\b(groceries|grocery|boodschappen|supermarkt|supermarket)\b/i.test(c.thought.value)){
+   if(map.size>12000000)lines.push('Choose a smaller export (12 MB maximum).')
+   else lines.push(discover(p,readMap(await map.text()),r,dest))
+  }else if(map)lines.push('Only grocery terms are supported for map search.')
+  else if(!dest)lines.push('Add a local map or enter a destination.')
+  if(id===revision)out.value=lines.join('\n\n')
+ }catch{if(id===revision)out.value='Check your location JSON, coordinates and map. Use plain .osm XML.'}
 }
 </script>
