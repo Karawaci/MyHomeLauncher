@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>MyHome · Field</title>
+<style>
+body{background:#edf3f0;color:#153d37;font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:640px}
+main{background:white;border-radius:22px;padding:6%}h1{letter-spacing:-.04em;margin:.2em 0}
+label{display:block;margin:16px 0}input,button{box-sizing:border-box;font:inherit;padding:10px;border:1px solid #aac3bc;border-radius:9px;width:100%}
+button{color:white;background:#12675b;cursor:pointer}output{display:block;padding:18px 0;white-space:pre-line}
+</style>
+<b>MYHOME &nbsp; / &nbsp; FIELD</b><h1>Was I nearby?</h1>
+<p>Compare a past observation with a place you choose. This page works offline. Closing it clears your entries.</p>
+<main><form autocomplete="off">
+<label>Thought<input id="thought" placeholder="New glasses" required></label>
+<label>Place coordinates, latitude then longitude<input id="place" placeholder="52.0001, 4.7002" required></label>
+<label>Within how many metres?<input id="radius" type="number" min="1" value="500" required></label>
+<label>Location from MyHome Field<input id="capture" type="file" accept=".json" required></label>
+<button>Compare location</button>
+<output aria-live="polite"></output>
+</form></main>
+<script>
+function compare(p,x,y,r){
+ const {lat,lon,accuracy:a,time}=p
+ if(![lat,lon,a,time,x,y,r].every(Number.isFinite)||Math.max(Math.abs(lat),Math.abs(x))>90||
+ Math.max(Math.abs(lon),Math.abs(y))>180||a<0||r<=0||time<=0||isNaN(new Date(time).getTime())) throw Error()
+ const k=Math.PI/180
+ const h=Math.sin((lat-x)*k/2)**2+Math.cos(lat*k)*Math.cos(x*k)*Math.sin((lon-y)*k/2)**2
+ const d=12742000*Math.asin(Math.sqrt(Math.min(1,h)))
+ return [d+a<=r?'Likely within range':d-a>r?'Likely outside range':'Uncertain',Math.round(d)]
+}
+const form=document.querySelector('form'), out=document.querySelector('output')
+let revision=0
+form.oninput=()=>{revision++;out.value=''}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const id=++revision
+ try{
+  const c=form.elements, xy=c.place.value.split(','), file=c.capture.files[0]
+  if(xy.length!==2||xy.some(v=>!v.trim())||file.size>4096)throw Error()
+  const p=JSON.parse(await file.text())
+  const [result,d]=compare(p,+xy[0],+xy[1],+c.radius.value)
+  if(id===revision)out.value=c.thought.value+' · '+result+'\n'+new Date(p.time).toLocaleString()+'\n'+d+' m straight-line distance · estimated accuracy '+Math.round(p.accuracy)+' m'
+ }catch{if(id===revision)out.value='Check the coordinates and choose a valid MyHome location file.'}
+}
+</script>
