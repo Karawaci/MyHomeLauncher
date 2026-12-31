@@ -1,0 +1,52 @@
+version: 1
+default_dashboard: primary
+general:
+  show_card_settings: true
+greeting:
+  salutation: Good morning
+  presence_mode: manual
+appearance:
+  theme: default
+  preferred_accent: Mint
+  roundness_dp: 20
+  wallpapers:
+    cloud:
+      enabled: false
+      selected: 01-glass-shoji-atelier.jpg
+      crops:
+        01-glass-shoji-atelier.jpg: {x: 0.5, y: 0.5, zoom: 1}
+app_row:
+  count: 5
+  icon_size_dp: 38
+  row_height_dp: 64
+  # Resolve these example slots locally to Android components and profiles.
+  shortcuts: [mail, maps, music, gallery, notes]
+dashboards:
+  - id: primary
+    name: Primary
+    layouts:
+      home:
+        - {id: home-brief, type: briefing, format: compact}
+        - {id: home-weather, type: weather, format: hourly}
+        - id: home-calendar
+          type: calendar
+          format: week_strip
+          source: {connection: personal-calendar, collections: [personal, work, health]}
+        - id: home-notes
+          type: notes
+          format: grid
+          filter: pinned
+          source: {connection: personal-notes, collections: [shopping, travel, reading]}
+        - {id: home-alerts, type: notifications, format: grouped}
+      away:
+        - {id: away-brief, type: briefing, format: compact}
+        - id: away-calendar
+          type: calendar
+          format: week_strip
+          source: {connection: personal-calendar, collections: [personal, work, health]}
+        - {id: away-alerts, type: notifications, format: grouped}
+        - {id: away-weather, type: weather, format: hourly}
+  - id: dashboard-2
+    name: Dashboard 2
+    layouts:
+      standard: []

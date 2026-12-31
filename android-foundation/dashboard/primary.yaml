@@ -1,0 +1,16 @@
+id: primary
+greeting: [salutation, presence, date, current_weather, chat, voice]
+cards:
+  - {id: briefing, default_format: compact, formats: [compact, summary, bullets, detailed]}
+  - {id: weather, default_format: hourly, formats: [current, hourly, daily, combined, detailed, graph, minimal]}
+  - {id: calendar, default_format: week_strip, formats: [compact, agenda, week_strip, week_grid, month, month_agenda, day_timeline, upcoming]}
+  - {id: notes, default_format: grid, filter: pinned, formats: [compact, list, grid, checklist, single_note, carousel, masonry, full_text]}
+  - {id: notifications, default_format: grouped, formats: [compact, grouped, chronological, conversations, priority, detailed, summary]}
+applications:
+  rows: 1
+  icon_size_dp: 38
+  row_height_dp: 64
+  shortcuts: [mail, map-pin, headphones, image, notebook]
+system_navigation: [recents, home, back]
+time_format: 24h
+secondary: {cards: []}

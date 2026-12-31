@@ -1,0 +1,5 @@
+eager 100000 20 5 100000 102
+lazy 20 20 0 40 3
+targeted 25 20 5 40 3
+targeted+delta 25 20 5 3 3
+eager+delta 100000 20 5 102 102

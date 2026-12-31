@@ -1,5 +1,8 @@
 # MyHome
 
+[Start here](START-HERE.md) · [Project handover](MyHome-Handover.md)
+
+[Computational Atlas](docs/atlas/MyHome-Atlas.md) · [Offline HTML](docs/atlas/MyHome-Atlas.html) · [Research experiments](experiments/atlas/)
 Development starts with a Windows desktop application and an Android viewer for testing MyProfile layouts on a phone.
 
 ## Live preview
