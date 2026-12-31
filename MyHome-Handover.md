@@ -1,10 +1,14 @@
 # MyHome project handover
 
+[Data-Oriented Architecture and Computational Development](docs/data-oriented-architecture.md)
+
 ## Resume here
 
 MyHome should relieve mental effort, anticipate discreetly and preserve continuity while the individual stays in control. Adapt to the person. Ordinary use can contribute without obliging them to teach the system. Keep concepts open to revision. The Atlas below organizes research for people. Its headings do not prescribe modules.
 
 ## Current direction
+
+**Data-oriented design is the primary physical direction. MyHome may compute its extent, down to a single operation.** One resource can use multiple physical representations and one layout can serve multiple resources. The system can retain direct access, build a temporary projection, combine existing methods or reconsider the selector itself. Keep original meaning, access and continuity distinct from physical layout. Bounded experiments demonstrate supplied selection policies. General autonomous architecture development remains open.
 
 Work from both ends. Try established capabilities in a usable environment alongside small experiments on resources and computation. Windows live preview and Android location experiments are early prototypes. Personal assistance, autonomous method development and adaptive execution remain research directions. Treat claims of learning as hypotheses until tested. A source may be reliable for one fact and silent on another.
 

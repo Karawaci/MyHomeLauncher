@@ -1,5 +1,7 @@
 # MyHome
 
+[Data-Oriented Architecture and Computational Development](docs/data-oriented-architecture.md)
+
 [Start here](START-HERE.md) · [Project handover](MyHome-Handover.md)
 
 [Computational Atlas](docs/atlas/MyHome-Atlas.md) · [Offline HTML](docs/atlas/MyHome-Atlas.html) · [Research experiments](experiments/atlas/)

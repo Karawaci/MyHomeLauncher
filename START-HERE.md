@@ -1,5 +1,7 @@
 # MyHome source handover
 
+[Data-Oriented Architecture and Computational Development](docs/data-oriented-architecture.md)
+
 Read MyHome-Handover.md for research context. Each directory is independent. Keep the two archived backend versions separate.
 
 * The repository root contains the MyHomeLauncher working source, including the newer Atlas files. See README.md for the .NET 10 preview check. Open docs/atlas/MyHome-Atlas.html offline.

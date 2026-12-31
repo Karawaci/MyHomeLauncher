@@ -1,5 +1,7 @@
 % MyHome Computational Atlas
 
+[Data-Oriented Architecture and Computational Development](../data-oriented-architecture.md)
+
 **Research edition 01 · Six views · Evidence and open questions**
 
 MyHome develops with the individual and in support of the individual. A person can put something down, return to it later or recognize a connection privately. Nothing further has to happen.
